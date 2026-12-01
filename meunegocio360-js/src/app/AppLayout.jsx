@@ -164,14 +164,11 @@ function AppLayout() {
           </Dropdown.Toggle>
           <Dropdown.Menu>
             <Dropdown.ItemText className="text-break">
-              {user.nome}
+              <span className="fw-semibold">Nome: </span>{user.nome}
             </Dropdown.ItemText>
             {profileName && (
-              <Dropdown.ItemText>{profileName}</Dropdown.ItemText>
-            )}
-            {companyName && (
-              <Dropdown.ItemText className="text-break">
-                {companyName}
+              <Dropdown.ItemText>
+                <span className="fw-semibold">Perfil: </span>{profileName}
               </Dropdown.ItemText>
             )}
             <Dropdown.Divider />
