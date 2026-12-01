@@ -9,7 +9,7 @@ function ClienteSelectDevPage() {
   }, [])
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <div className="row justify-content-center">
         <div className="col-12 col-lg-8">
           <h1 className="h2 mb-4">Verificação do seletor de clientes</h1>
@@ -25,7 +25,7 @@ function ClienteSelectDevPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

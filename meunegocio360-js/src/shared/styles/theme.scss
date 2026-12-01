@@ -23,10 +23,20 @@ $font-size-base: 1rem;
 $input-btn-font-size: 1rem;
 $input-btn-padding-y: 0.625rem;
 $input-btn-padding-x: 0.875rem;
+$app-company-name-max-width: 14rem;
 $navbar-light-color: $body-color;
 $navbar-light-hover-color: $body-color;
 $navbar-light-active-color: $body-color;
 $navbar-light-toggler-border-color: $body-color;
+
+@import 'bootstrap/scss/variables';
+
+$theme-colors: map-merge(
+  $theme-colors,
+  (
+    'footer': #cdbbae,
+  )
+);
 
 @import 'bootstrap/scss/bootstrap';
 
@@ -64,6 +74,43 @@ body {
   background-color: $primary;
 }
 
+.app-navbar-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-menu-toggle {
+  grid-column: 1;
+  justify-self: start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  border-color: $body-color;
+}
+
+.app-navbar-brand {
+  grid-column: 2;
+  justify-self: center;
+  margin: 0;
+}
+
+.app-navbar-brand:focus-visible {
+  outline: 3px solid $body-color;
+  outline-offset: 3px;
+}
+
+.app-navbar-container > .app-search-mark {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.app-navbar-container > .navbar-collapse {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
 .app-brand-frame {
   display: inline-flex;
   min-width: 10rem;
@@ -78,48 +125,12 @@ body {
 .app-brand-logo {
   display: block;
   width: 9rem;
+  height: auto;
   max-height: 2.5rem;
   object-fit: contain;
 }
 
-.app-mobile-navbar {
-  min-height: 3.5rem;
-}
-
-.app-mobile-navbar-side {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 44px;
-  align-items: center;
-}
-
-.app-mobile-navbar .navbar-toggler {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem;
-  border-color: $body-color;
-}
-
-.app-mobile-brand {
-  display: flex;
-  flex: 1 1 auto;
-  justify-content: center;
-  margin: 0;
-}
-
-.app-brand-frame-mobile {
-  min-width: 8rem;
-  height: 2.75rem;
-  padding: 0.2rem 0.4rem;
-}
-
-.app-brand-frame-mobile .app-brand-logo {
-  width: 7rem;
-  max-height: 2.25rem;
-}
-
 .app-search-mark {
-  display: inline-flex;
   width: 44px;
   height: 44px;
   align-items: center;
@@ -142,8 +153,37 @@ body {
   text-underline-offset: 0.15em;
 }
 
-.app-account {
+.app-navigation .nav-link.active {
+  border-bottom: 3px solid $body-color;
+  font-weight: 600;
+}
+
+.app-mobile-account {
   color: $body-color;
+}
+
+.app-company-name {
+  max-width: $app-company-name-max-width;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-skip-link:focus {
+  position: absolute;
+  z-index: 1080;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem;
+  background-color: $body-bg;
+  color: $body-color;
+  outline: 3px solid $body-color;
+  outline-offset: 2px;
+}
+
+.app-shell main:focus {
+  outline: 3px solid $body-color;
+  outline-offset: -3px;
 }
 
 .pagination .page-link {
@@ -161,6 +201,22 @@ body {
 .cliente-select-list {
   max-height: 16rem;
   overflow-y: auto;
+}
+
+@include media-breakpoint-up(lg) {
+  .app-navbar-container {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .app-menu-toggle,
+  .app-navbar-container > .app-search-mark {
+    display: none !important;
+  }
+
+  .app-navbar-brand {
+    margin-right: 0.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
