@@ -156,6 +156,66 @@ npm run dev
 
 A descrição de cada variável está comentada em [`.env.example`](./.env.example) e em [`meunegocio360-js/.env.example`](./meunegocio360-js/.env.example). Com tudo no ar: backend em `http://localhost:8080` (Swagger UI em `/swagger-ui.html`) e frontend em `http://localhost:5173`. Endpoints e telas existem à medida que os requisitos são implementados.
 
+### Verificação manual da empresa e dos perfis no Postman (RF-BE-002)
+
+No perfil `dev`, preencha no `.env` as senhas `SEED_ADMIN_SENHA`, `SEED_USUARIO_SENHA` e `SEED_FINANCEIRO_SENHA`. O seed cria, respectivamente, `admin@meunegocio360.com.br` (`ADMIN`), `usuario@meunegocio360.com.br` (`OPERADOR_COMERCIAL`) e `financeiro@meunegocio360.com.br` (`OPERADOR_FINANCEIRO`); as senhas são os valores locais configurados no ambiente. O seed **não** cria empresa. Use um ambiente Postman com `baseUrl=http://localhost:8080` e guarde cada access token em `accessToken`.
+
+Execute os três cenários abaixo nessa ordem, em uma base sem empresa ativa:
+
+1. **ADMIN — cadastro:** faça login em `POST {{baseUrl}}/api/v1/auth/login` com `admin@meunegocio360.com.br` e a senha local `SEED_ADMIN_SENHA`; use o access token como Bearer. Envie `POST {{baseUrl}}/api/v1/empresa`:
+   ```json
+   {
+     "razaoSocial": "Comércio Exemplo Ltda",
+     "cnpj": "11222333000181"
+   }
+   ```
+   Esperado: `201 Created`, cabeçalho `Location`, `ativa: true`, `fusoHorario: "America/Sao_Paulo"` e `moeda: "BRL"`. Guarde o `id` e `versao` retornados para os outros cenários.
+2. **OPERADOR_COMERCIAL — consulta sem escrita:** faça login com `usuario@meunegocio360.com.br`. Envie `GET {{baseUrl}}/api/v1/empresa` com o token; esperado `200`. Depois envie `POST {{baseUrl}}/api/v1/empresa` com o mesmo corpo do cenário anterior; esperado `403` com `code: "ACCESS_DENIED"`.
+3. **OPERADOR_FINANCEIRO — consulta sem escrita:** faça login com `financeiro@meunegocio360.com.br`. `GET {{baseUrl}}/api/v1/empresa` deve retornar `200`. Envie `PATCH {{baseUrl}}/api/v1/empresa/{{empresaId}}/situacao` com `{"ativa":false,"versao":{{versaoEmpresa}}}`; esperado `403` com `code: "ACCESS_DENIED"` e a empresa deve continuar ativa.
+
+Para validar as regras adicionais, com ADMIN tente um CNPJ inválido (esperado `400 VALIDATION_ERROR`), cadastrar outra empresa enquanto a atual está ativa (esperado `409 COMPANY_ALREADY_ACTIVE`), editar usando `versao` antiga (esperado `409 VERSION_CONFLICT`) e inativar a empresa atual. Após a inativação, `GET /api/v1/empresa` deve retornar `404 COMPANY_NOT_REGISTERED`. As APIs de negócios futuras usarão `EmpresaAtiva` e responderão `422 COMPANY_NOT_ACTIVE` quando não houver empresa ativa.
+
+### Verificação manual de clientes no Postman (RF-BE-003)
+
+Use uma empresa ativa, `baseUrl=http://localhost:8080` e o access token de cada perfil como Bearer. No perfil `dev`, os usuários de teste são `admin@meunegocio360.com.br`, `usuario@meunegocio360.com.br` e `financeiro@meunegocio360.com.br`; use as senhas locais configuradas nas variáveis `SEED_ADMIN_SENHA`, `SEED_USUARIO_SENHA` e `SEED_FINANCEIRO_SENHA`.
+
+1. **ADMIN — ciclo de vida e exclusão sem histórico:** faça login como ADMIN e envie `POST {{baseUrl}}/api/v1/clientes`:
+   ```json
+   {
+     "tipoPessoa": "FISICA",
+     "nome": "Maria da Silva",
+     "documento": "529.982.247-25",
+     "email": "maria@exemplo.com.br",
+     "telefone": "11987654321"
+   }
+   ```
+   Esperado: `201 Created`, `Location`, `documento` retornado como `52998224725`, `ativo: true` e `versao: 0`. Guarde o `id`; consulte `GET {{baseUrl}}/api/v1/clientes/{{clienteId}}` e edite com `PUT {{baseUrl}}/api/v1/clientes/{{clienteId}}`:
+   ```json
+   {
+     "tipoPessoa": "FISICA",
+     "nome": "Maria da Silva Atualizada",
+     "documento": "529.982.247-25",
+     "email": "maria@exemplo.com.br",
+     "telefone": "11987654321",
+     "versao": 0
+   }
+   ```
+   Use a versão retornada para inativar e reativar com `PATCH {{baseUrl}}/api/v1/clientes/{{clienteId}}/situacao`. Sem vínculos de vendas/OS, exclua com `DELETE {{baseUrl}}/api/v1/clientes/{{clienteId}}` (esperado `204`).
+2. **OPERADOR_COMERCIAL — busca e manutenção:** faça login como operador comercial e envie `POST {{baseUrl}}/api/v1/clientes`:
+   ```json
+   {
+     "tipoPessoa": "JURIDICA",
+     "nome": "Padaria Pao Quente Ltda",
+     "documento": "11.222.333/0001-81",
+     "email": "contato@padaria.exemplo",
+     "telefone": "8133334444"
+   }
+   ```
+   Esperado: `201`. Em seguida consulte `GET {{baseUrl}}/api/v1/clientes?q=11.222&situacao=ATIVO&page=0&size=20`. Esperado: `200`, documento localizado sem depender da máscara e paginação com `content`, `page`, `size`, `totalElements` e `totalPages`. A edição e a inativação/reativação também devem ser permitidas.
+3. **OPERADOR_FINANCEIRO — acesso negado:** faça login como operador financeiro e envie `GET {{baseUrl}}/api/v1/clientes`. Esperado: `403` com `code: "ACCESS_DENIED"`.
+
+Para validar erros adicionais, com ADMIN tente repetir um documento existente (esperado `409 CUSTOMER_DOCUMENT_DUPLICATE`), enviar um CPF inválido (esperado `400 VALIDATION_ERROR`) e pesquisar com `situacao` ou `sort` fora dos valores permitidos (esperado `400 VALIDATION_ERROR`). Enquanto vendas e ordens de serviço ainda não implementarem vínculos, a exclusão de clientes sem vínculos retorna `204`; quando um vínculo estiver registrado por `VerificadorVinculoCliente`, a exclusão deve retornar `422 CUSTOMER_HAS_HISTORY`.
+
 ### Comandos úteis
 
 | Onde | Comando | Para quê |

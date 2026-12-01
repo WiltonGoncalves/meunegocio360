@@ -1,6 +1,8 @@
 package br.com.meunegocio360.core.shared.error;
 
 import br.com.meunegocio360.core.auth.api.RefreshCookie;
+import br.com.meunegocio360.core.cliente.domain.ErroCliente;
+import br.com.meunegocio360.core.empresa.domain.ErroEmpresa;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.List;
@@ -13,10 +15,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ProblemAdvice {
@@ -68,6 +72,50 @@ public class ProblemAdvice {
         "Dados inválidos",
         "Um ou mais campos são inválidos.",
         errors);
+  }
+
+  @ExceptionHandler(ErroEmpresa.class)
+  public ResponseEntity<ProblemResponse> tratarEmpresa(
+      ErroEmpresa erro, HttpServletRequest request) {
+    return resposta(
+        request, erro.getStatus(), erro.getCode(), erro.getTitle(), erro.getMessage(), List.of());
+  }
+
+  @ExceptionHandler(ErroCliente.class)
+  public ResponseEntity<ProblemResponse> tratarCliente(
+      ErroCliente erro, HttpServletRequest request) {
+    List<ProblemResponse.FieldValidationError> errors =
+        erro.getField() == null
+            ? List.of()
+            : List.of(
+                new ProblemResponse.FieldValidationError(erro.getField(), erro.getFieldMessage()));
+    return resposta(
+        request, erro.getStatus(), erro.getCode(), erro.getTitle(), erro.getMessage(), errors);
+  }
+
+  @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+  public ResponseEntity<ProblemResponse> tratarConflitoVersao(
+      ObjectOptimisticLockingFailureException erro, HttpServletRequest request) {
+    return resposta(
+        request,
+        409,
+        "VERSION_CONFLICT",
+        "Conflito de versão",
+        "O registro foi alterado por outra operação. Consulte os dados atuais e tente novamente.",
+        List.of());
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ProblemResponse> tratarTipoParametroInvalido(
+      MethodArgumentTypeMismatchException erro, HttpServletRequest request) {
+    return resposta(
+        request,
+        400,
+        "VALIDATION_ERROR",
+        "Dados inválidos",
+        "Um ou mais campos são inválidos.",
+        List.of(
+            new ProblemResponse.FieldValidationError(erro.getName(), "contém um valor inválido")));
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)

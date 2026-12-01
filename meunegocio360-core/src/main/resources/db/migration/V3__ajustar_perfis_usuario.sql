@@ -1,0 +1,8 @@
+UPDATE usuario
+SET perfil = 'OPERADOR_COMERCIAL'
+WHERE perfil = 'USUARIO';
+
+ALTER TABLE usuario
+    MODIFY perfil VARCHAR(32) NOT NULL,
+    ADD CONSTRAINT chk_usuario_perfil
+        CHECK (perfil IN ('ADMIN', 'OPERADOR_COMERCIAL', 'OPERADOR_FINANCEIRO'));
