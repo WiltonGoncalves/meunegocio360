@@ -15,13 +15,19 @@ public interface SpringDataClienteRepository extends JpaRepository<Cliente, UUID
       value =
           "select c from Cliente c where c.empresaId = :empresaId "
               + "and (:ativo is null or c.ativo = :ativo) "
-              + "and (:busca is null or lower(c.nome) like lower(concat('%', :busca, '%')) "
-              + "or (:buscaDocumento is not null and c.documento like concat('%', :buscaDocumento, '%')))",
+              + "and (cast(:busca as String) is null or cast(function('unaccent', lower(c.nome)) "
+              + "as String) like cast(function('unaccent', lower(concat('%', cast(:busca as String), '%'))) "
+              + "as String) "
+              + "or (cast(:buscaDocumento as String) is not null and c.documento "
+              + "like concat('%', cast(:buscaDocumento as String), '%')))",
       countQuery =
           "select count(c) from Cliente c where c.empresaId = :empresaId "
               + "and (:ativo is null or c.ativo = :ativo) "
-              + "and (:busca is null or lower(c.nome) like lower(concat('%', :busca, '%')) "
-              + "or (:buscaDocumento is not null and c.documento like concat('%', :buscaDocumento, '%')))")
+              + "and (cast(:busca as String) is null or cast(function('unaccent', lower(c.nome)) "
+              + "as String) like cast(function('unaccent', lower(concat('%', cast(:busca as String), '%'))) "
+              + "as String) "
+              + "or (cast(:buscaDocumento as String) is not null and c.documento "
+              + "like concat('%', cast(:buscaDocumento as String), '%')))")
   Page<Cliente> listar(
       @Param("empresaId") UUID empresaId,
       @Param("ativo") Boolean ativo,

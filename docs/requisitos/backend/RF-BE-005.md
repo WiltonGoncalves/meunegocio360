@@ -112,18 +112,18 @@ Entrada (`POST`/`PUT`): `tipo`, `codigo`, `nome`, `descricao`, `unidade`, `preco
 
 Migration `V7__criar_tabelas_categoria_e_item_catalogo.sql` (nomes ilustrativos):
 
-**`categoria`:** `id` (PK), `empresa_id` (FK `NOT NULL`), `nome` `VARCHAR(80)` (*collation* `utf8mb4_0900_ai_ci`), `ativo` `BOOLEAN` e as colunas padrão (RNF-BE-22). `UNIQUE (empresa_id, nome)`.
+**`categoria`:** `id` (PK), `empresa_id` (FK `NOT NULL`), `nome` `VARCHAR(80)`, `ativo` `BOOLEAN` e as colunas padrão (RNF-BE-22). `UNIQUE (empresa_id, nome)`; busca sem distinção de caixa e acentos usa PostgreSQL `unaccent` (RNF-BE-26).
 
 **`item_catalogo`:**
 
 | Coluna | Tipo | Restrições |
 | --- | --- | --- |
-| `id` | `BINARY(16)` | PK |
-| `empresa_id` | `BINARY(16)` | `NOT NULL`, FK para `empresa` |
-| `categoria_id` | `BINARY(16)` | `NULL`, FK para `categoria` (`fk_item_catalogo_categoria`), indexada |
+| `id` | `UUID` | PK |
+| `empresa_id` | `UUID` | `NOT NULL`, FK para `empresa` |
+| `categoria_id` | `UUID` | `NULL`, FK para `categoria` (`fk_item_catalogo_categoria`), indexada |
 | `tipo` | `VARCHAR(10)` | `NOT NULL` (`PRODUTO`, `SERVICO`) |
-| `codigo` | `VARCHAR(40)` | `NULL`; `UNIQUE (empresa_id, codigo)` (o MySQL aceita vários `NULL`) |
-| `nome` | `VARCHAR(150)` | `NOT NULL`, *collation* `utf8mb4_0900_ai_ci` |
+| `codigo` | `VARCHAR(40)` | `NULL`; `UNIQUE (empresa_id, codigo)` (no PostgreSQL, valores `NULL` são distintos por padrão e podem se repetir) |
+| `nome` | `VARCHAR(150)` | `NOT NULL`; busca sem distinção de caixa e acentos usa PostgreSQL `unaccent` (RNF-BE-26) |
 | `descricao` | `VARCHAR(500)` | `NULL` |
 | `unidade` | `VARCHAR(6)` | `NOT NULL` |
 | `preco` | `DECIMAL(12,2)` | `NOT NULL`, `CHECK (preco >= 0)` |

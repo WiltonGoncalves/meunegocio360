@@ -32,7 +32,7 @@ Nenhuma biblioteca nova. O requisito reutiliza Flyway, Spring Security, validaç
 
 ## Decisões de modelo
 
-- **Modelo de empresa única ativa:** o sistema atende **uma empresa por instalação**. Pode haver empresas inativas (histórico), mas **no máximo uma ativa**, garantido pelo banco (índice único sobre coluna gerada, ver "Modelo de dados"). A evolução para multiempresa é uma extensão opcional.
+- **Modelo de empresa única ativa:** o sistema atende **uma empresa por instalação**. Pode haver empresas inativas (histórico), mas **no máximo uma ativa**, garantido pelo banco por um índice único parcial `uk_empresa_ativa_unica` sobre `ativa` com predicado `WHERE ativa` (ver "Modelo de dados"). A evolução para multiempresa é uma extensão opcional.
 - **`empresa_id` resolvido no servidor:** os demais requisitos NUNCA recebem `empresa_id` do cliente (RNF-096). Eles obtêm a empresa ativa pelo componente `EmpresaAtiva`, que lança `COMPANY_NOT_ACTIVE` (`422`) quando não existe empresa ativa.
 
 ## Regras de negócio
@@ -129,7 +129,7 @@ Migrations novas, em sequência à `V2` (RNF-BE-20; os números abaixo são ilus
 
 | Coluna | Tipo | Restrições |
 | --- | --- | --- |
-| `id` | `BINARY(16)` | PK (`pk_empresa`) |
+| `id` | `UUID` | PK (`pk_empresa`) |
 | `razao_social` | `VARCHAR(150)` | `NOT NULL` |
 | `nome_fantasia` | `VARCHAR(150)` | `NULL` |
 | `cnpj` | `CHAR(14)` | `NOT NULL`, único (`uk_empresa_cnpj`) |
@@ -138,7 +138,7 @@ Migrations novas, em sequência à `V2` (RNF-BE-20; os números abaixo são ilus
 | `fuso_horario` | `VARCHAR(50)` | `NOT NULL`, padrão `America/Sao_Paulo` |
 | `moeda` | `CHAR(3)` | `NOT NULL`, padrão `BRL` |
 | `ativa` | `BOOLEAN` | `NOT NULL`, padrão `TRUE` |
-| `ativa_unica` | `TINYINT` | Coluna gerada: `CASE WHEN ativa THEN 1 END` (`STORED`), com índice **único** (`uk_empresa_ativa_unica`): o MySQL aceita vários `NULL`, logo só uma linha pode ter `ativa = TRUE` |
+| — | — | Índice único parcial `uk_empresa_ativa_unica` em `ativa` com `WHERE ativa`; permite várias empresas inativas e no máximo uma ativa |
 | `criado_em`, `atualizado_em`, `versao` | conforme RNF-BE-22 | `NOT NULL` |
 
 A tabela `empresa` é a única que **não** tem `empresa_id`. Todas as tabelas de negócio criadas depois dela têm (RNF-BE-26).
@@ -230,7 +230,7 @@ Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite sã
 
 - **Unitários:** validador de CNPJ (válidos, inválidos, sequências repetidas), regras RN-02 e RN-04, `EmpresaAtiva`.
 - **Web (`MockMvc`):** matriz de autorização por perfil e formato de erros.
-- **Integração (Testcontainers):** unicidade de CNPJ e de empresa ativa (índice da coluna gerada), migration V3 sobre dados existentes.
+- **Integração (Testcontainers PostgreSQL):** unicidade de CNPJ e de empresa ativa (índice único parcial), migration V3 sobre dados existentes.
 - **Arquitetura:** nenhuma feature acessa o repositório da empresa diretamente; todas usam `EmpresaAtiva`.
 
 ## Pontos de atenção ao revisar código gerado por IA
