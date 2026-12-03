@@ -138,7 +138,7 @@ Migrations novas, em sequência à `V2` (RNF-BE-20; os números abaixo são ilus
 | `fuso_horario` | `VARCHAR(50)` | `NOT NULL`, padrão `America/Sao_Paulo` |
 | `moeda` | `CHAR(3)` | `NOT NULL`, padrão `BRL` |
 | `ativa` | `BOOLEAN` | `NOT NULL`, padrão `TRUE` |
-| `ativa_unica` | `TINYINT` | Coluna gerada: `CASE WHEN ativa THEN 1 END` (`STORED`), com índice **único** (`uk_empresa_ativa_unica`): o MySQL aceita vários `NULL`, logo só uma linha pode ter `ativa = TRUE` |
+| *(índice parcial)* | — | Índice **único parcial** `uk_empresa_ativa_unica ON empresa (ativa) WHERE ativa`: só uma linha pode ter `ativa = TRUE` (não há coluna gerada) |
 | `criado_em`, `atualizado_em`, `versao` | conforme RNF-BE-22 | `NOT NULL` |
 
 A tabela `empresa` é a única que **não** tem `empresa_id`. Todas as tabelas de negócio criadas depois dela têm (RNF-BE-26).

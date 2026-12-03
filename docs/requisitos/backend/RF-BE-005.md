@@ -122,7 +122,7 @@ Migration `V7__criar_tabelas_categoria_e_item_catalogo.sql` (nomes ilustrativos)
 | `empresa_id` | `BINARY(16)` | `NOT NULL`, FK para `empresa` |
 | `categoria_id` | `BINARY(16)` | `NULL`, FK para `categoria` (`fk_item_catalogo_categoria`), indexada |
 | `tipo` | `VARCHAR(10)` | `NOT NULL` (`PRODUTO`, `SERVICO`) |
-| `codigo` | `VARCHAR(40)` | `NULL`; `UNIQUE (empresa_id, codigo)` (o MySQL aceita vários `NULL`) |
+| `codigo` | `VARCHAR(40)` | `NULL`; `UNIQUE (empresa_id, codigo)` (o PostgreSQL aceita vários `NULL`) |
 | `nome` | `VARCHAR(150)` | `NOT NULL`, *collation* `utf8mb4_0900_ai_ci` |
 | `descricao` | `VARCHAR(500)` | `NULL` |
 | `unidade` | `VARCHAR(6)` | `NOT NULL` |

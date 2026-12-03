@@ -17,11 +17,11 @@ Como **usuário cadastrado do sistema**, quero **entrar com meu e-mail e minha s
 
 ## Dependências introduzidas
 
-O `pom.xml` gerado já contém a **base**: web MVC, Spring Data JPA, Spring Security, validação, springdoc, DevTools, driver MySQL e os *starters* de teste. Este requisito introduz (RNF-015):
+O `pom.xml` gerado já contém a **base**: web MVC, Spring Data JPA, Spring Security, validação, springdoc, DevTools, driver PostgreSQL e os *starters* de teste. Este requisito introduz (RNF-015):
 
 | Dependência | Para quê |
 | --- | --- |
-| Flyway (`flyway-core` + `flyway-mysql`) | Migrations de banco (RNF-BE-20) |
+| Flyway (`flyway-core` + `flyway-database-postgresql`) | Migrations de banco (RNF-BE-20) |
 | `spring-boot-starter-oauth2-resource-server` | Validação de JWT (Nimbus) no `SecurityFilterChain` e emissão com `JwtEncoder` |
 | Spring Boot Actuator | *Health check* (RNF-051, RNF-104) |
 | Spotless | Formatação (RNF-082) |
@@ -246,7 +246,7 @@ Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite sã
 
 - **Unitários** (sem Spring): casos de uso de login, refresh e logout (sucesso, senha errada, usuário inexistente, inativo, bloqueio e desbloqueio por tempo, rotação, expiração, reuso e revogação de família), usando um `Clock` injetável; emissão e validação do JWT (expirado, adulterado, `alg` errado).
 - **Web** (`MockMvc`): contrato de todos os endpoints, atributos do cookie, formato `problem+json`, cabeçalhos `Retry-After` e `WWW-Authenticate`, verificação de `Origin`.
-- **Integração** (Testcontainers MySQL + Flyway): migrations aplicam-se do zero, unicidade de e-mail e de `token_hash`, fluxo completo login → `me` → refresh → logout, reuso de token.
+- **Integração** (Testcontainers PostgreSQL + Flyway): migrations aplicam-se do zero, unicidade de e-mail e de `token_hash`, fluxo completo login → `me` → refresh → logout, reuso de token.
 - **Segurança:** mesma resposta (corpo e status) para e-mail inexistente e senha incorreta; endpoint arbitrário sem token retorna 401; o valor do refresh token nunca é gravado em claro no banco nem aparece em logs.
 - **Concorrência:** duas renovações simultâneas com o mesmo refresh token não podem produzir dois tokens válidos (apenas uma vence; a outra recebe 401).
 - **Arquitetura:** regra de camadas (ArchUnit) para a feature `auth`.
