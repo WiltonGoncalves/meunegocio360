@@ -1,6 +1,6 @@
 # Netlify: frontend do MeuNegocio360 (README, seção 7.2). Fica em meunegocio360-js/netlify.toml.
-# Etapa 1 (01/12/2026): só o frontend. O repasse de /api/* para o Render entra na etapa 2,
-# ANTES do fallback da SPA, quando o backend estiver publicado.
+# Etapa 2 (03/12/2026): repasse de /api/* para o backend no Render (PostgreSQL),
+# ANTES do fallback da SPA. O navegador continua falando com a mesma origem.
 [build]
   command = "npm run build"
   publish = "dist"
@@ -8,6 +8,13 @@
 [build.environment]
   NODE_VERSION = "22"
   VITE_API_BASE_URL = "/api/v1"
+
+# Repasse da API para o backend (Render)
+[[redirects]]
+  from = "/api/*"
+  to = "https://meunegocio360-core.onrender.com/api/:splat"
+  status = 200
+  force = true
 
 # Fallback das rotas da SPA: recarregar em /clientes ou /empresa não dá 404
 [[redirects]]
