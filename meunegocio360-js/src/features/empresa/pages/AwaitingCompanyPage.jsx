@@ -1,6 +1,6 @@
 export function AwaitingCompanyPage() {
   return (
-    <main className="container py-5">
+    <div className="container py-5">
       <section className="card shadow-sm">
         <div className="card-body p-4">
           <h1 className="h2">Aguardando o cadastro da empresa</h1>
@@ -10,6 +10,6 @@ export function AwaitingCompanyPage() {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

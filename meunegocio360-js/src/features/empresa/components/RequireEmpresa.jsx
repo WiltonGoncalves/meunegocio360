@@ -14,16 +14,19 @@ export function RequireEmpresa({ children }) {
   const isRegistrationRoute = location.pathname === '/empresa/cadastro'
 
   if (status === 'carregando') {
-    return <LoadingPage message="Carregando os dados da empresa..." />
+    return (
+      <LoadingPage message="Carregando os dados da empresa..." asMain={false} />
+    )
   }
 
   if (status === 'erro') {
     return (
-      <main className="container py-5">
+      <div className="container py-5">
+        <h1 className="h2">Não foi possível carregar a empresa</h1>
         <ErrorAlert onRetry={retry}>
           Não foi possível carregar os dados da empresa. Tente novamente.
         </ErrorAlert>
-      </main>
+      </div>
     )
   }
 

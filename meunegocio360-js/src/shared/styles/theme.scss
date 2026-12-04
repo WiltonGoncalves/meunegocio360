@@ -27,6 +27,16 @@ $navbar-light-color: $body-color;
 $navbar-light-hover-color: $body-color;
 $navbar-light-active-color: $body-color;
 $navbar-light-toggler-border-color: $body-color;
+$app-company-name-max-width: 16rem;
+
+@import 'bootstrap/scss/variables';
+
+$theme-colors: map-merge(
+  $theme-colors,
+  (
+    'footer': #cdbbae,
+  )
+);
 
 @import 'bootstrap/scss/bootstrap';
 
@@ -38,11 +48,6 @@ body,
 
 body {
   min-width: 360px;
-}
-
-.auth-shell {
-  min-height: 100vh;
-  min-height: 100svh;
 }
 
 .auth-card {
@@ -64,10 +69,19 @@ body {
   background-color: $primary;
 }
 
+.app-navbar-container {
+  position: relative;
+}
+
+.app-navbar-brand {
+  margin-right: 1rem;
+}
+
 .app-brand-frame {
   display: inline-flex;
-  min-width: 10rem;
-  height: 3rem;
+  width: clamp(10rem, 17vw, 13rem);
+  min-width: 0;
+  height: 3.25rem;
   align-items: center;
   justify-content: center;
   padding: 0.25rem 0.5rem;
@@ -77,45 +91,156 @@ body {
 
 .app-brand-logo {
   display: block;
-  width: 9rem;
-  max-height: 2.5rem;
+  width: 100%;
+  max-height: 2.75rem;
   object-fit: contain;
 }
 
-.app-mobile-navbar {
-  min-height: 3.5rem;
+.app-mobile-search {
+  margin-left: auto;
 }
 
-.app-mobile-navbar-side {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 44px;
-  align-items: center;
-}
-
-.app-mobile-navbar .navbar-toggler {
+.app-navbar-toggle {
   min-width: 44px;
   min-height: 44px;
   padding: 0.5rem;
   border-color: $body-color;
 }
 
-.app-mobile-brand {
-  display: flex;
-  flex: 1 1 auto;
-  justify-content: center;
+.app-navigation {
+  gap: 0.25rem;
+}
+
+.app-navigation .nav-link {
+  min-height: 44px;
+}
+
+.app-navigation .nav-link.active {
+  border-bottom: 3px solid $body-color;
+  font-weight: 600;
+}
+
+.app-company-name {
+  max-width: $app-company-name-max-width;
+  overflow: hidden;
+  color: $body-color;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-account-dropdown .dropdown-toggle,
+.app-navbar-toggle {
+  color: $body-color;
+}
+
+.app-mobile-account {
+  border-top: 1px solid $body-color;
+  margin-top: 0.5rem;
+  padding: 1rem 0;
+  color: $body-color;
+}
+
+.app-account-details {
   margin: 0;
+  padding: 0.5rem 1rem;
 }
 
-.app-brand-frame-mobile {
-  min-width: 8rem;
-  height: 2.75rem;
-  padding: 0.2rem 0.4rem;
+.app-account-entry + .app-account-entry {
+  margin-top: 0.625rem;
 }
 
-.app-brand-frame-mobile .app-brand-logo {
-  width: 7rem;
-  max-height: 2.25rem;
+.app-account-details dt {
+  color: $body-secondary-color;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.app-account-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-skip-link {
+  position: absolute;
+  z-index: 1100;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.app-main:focus {
+  outline: $focus-ring-width solid $focus-ring-color;
+  outline-offset: 0.25rem;
+}
+
+.app-footer {
+  color: $body-secondary-color;
+}
+
+.app-footer .btn {
+  min-width: 44px;
+}
+
+@media (max-width: 991.98px) {
+  .app-navbar-container {
+    flex-wrap: wrap;
+  }
+
+  .app-navbar-brand {
+    position: absolute;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  .app-brand-frame {
+    width: 8.5rem;
+    height: 2.5rem;
+  }
+
+  .app-brand-logo {
+    max-height: 2rem;
+  }
+
+  .app-navbar-brand:focus-visible {
+    outline-offset: 0.25rem;
+  }
+
+  .app-navigation-content {
+    flex-basis: 100%;
+    padding-top: 0.5rem;
+  }
+
+  .app-navigation {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-navigation .nav-link {
+    padding: 0.75rem;
+  }
+
+  .app-mobile-account .app-account-details {
+    padding: 0;
+  }
+
+  .app-mobile-account .app-account-entry + .app-account-entry {
+    margin-top: 0.75rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .app-navbar-brand {
+    margin-right: 1rem;
+  }
+
+  .app-company-name {
+    margin-right: 1rem;
+  }
+
+  .app-navigation {
+    align-items: center;
+  }
 }
 
 .app-search-mark {
@@ -134,12 +259,6 @@ body {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-width: 2;
-}
-
-.app-navigation .nav-link {
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
 }
 
 .app-account {

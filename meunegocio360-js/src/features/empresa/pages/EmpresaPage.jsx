@@ -96,7 +96,7 @@ function EmpresaPage() {
   }
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <div className="row justify-content-center">
         <div className="col-12 col-lg-10">
           <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
@@ -207,7 +207,7 @@ function EmpresaPage() {
           fornecedores, produtos nem vendas até que uma empresa seja ativada.
         </p>
       </ConfirmModal>
-    </main>
+    </div>
   )
 }
 

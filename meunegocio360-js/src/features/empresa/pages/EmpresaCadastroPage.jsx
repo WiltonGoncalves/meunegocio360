@@ -82,7 +82,7 @@ function EmpresaCadastroPage() {
   }
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <div className="row justify-content-center">
         <div className="col-12 col-lg-9 col-xl-8">
           <Card className="shadow-sm">
@@ -191,7 +191,7 @@ function EmpresaCadastroPage() {
           </section>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 
