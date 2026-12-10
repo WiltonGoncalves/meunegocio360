@@ -1,6 +1,6 @@
 import { ApiError } from '../../../shared/lib/http.js'
 import { Button, Card, Pagination, Spinner } from 'react-bootstrap'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import EmpresaForm from '../components/EmpresaForm.jsx'
 import { useEmpresaActions } from '../hooks/useEmpresaActions.js'
@@ -45,6 +45,10 @@ function EmpresaCadastroPage() {
   const actions = useEmpresaActions()
   const inactiveQuery = useInactiveEmpresasQuery(page, PAGE_SIZE)
 
+  useEffect(() => {
+    document.title = 'Cadastrar empresa | MeuNegocio360'
+  }, [])
+
   const submitNewCompany = async (data) => {
     await actions.cadastrar(data)
     navigate('/', { replace: true, state: { companyCreated: true } })
@@ -82,7 +86,7 @@ function EmpresaCadastroPage() {
   }
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <div className="row justify-content-center">
         <div className="col-12 col-lg-9 col-xl-8">
           <Card className="shadow-sm">
@@ -191,7 +195,7 @@ function EmpresaCadastroPage() {
           </section>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

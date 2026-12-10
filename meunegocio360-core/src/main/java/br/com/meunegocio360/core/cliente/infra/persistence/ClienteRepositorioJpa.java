@@ -42,7 +42,11 @@ public class ClienteRepositorioJpa implements ClienteRepositorio {
         };
     Page<Cliente> resultado =
         repository.listar(
-            empresaId, ativo, buscaNome, buscaDocumento, PageRequest.of(page, size, Sort.by(sort)));
+            empresaId,
+            ativo,
+            buscaNome == null ? "" : buscaNome,
+            buscaDocumento == null ? "" : buscaDocumento,
+            PageRequest.of(page, size, Sort.by(sort)));
     return new PaginaClientes(
         resultado.getContent(),
         resultado.getNumber(),

@@ -26,10 +26,11 @@ function ClienteFormPage() {
 
   if (editing && clienteQuery.isPending) {
     return (
-      <main className="container py-5" role="status" aria-live="polite">
+      <div className="container py-5" role="status" aria-live="polite">
+        <h1 className="h2">Carregando cliente</h1>
         <Spinner size="sm" animation="border" aria-hidden="true" /> Carregando
         cliente...
-      </main>
+      </div>
     )
   }
 
@@ -49,26 +50,27 @@ function ClienteFormPage() {
     clienteQuery.error.code === 'CUSTOMER_NOT_FOUND'
   ) {
     return (
-      <main className="container py-5">
+      <div className="container py-5">
         <h1 className="h2">Cliente não encontrado</h1>
         <p>Este cliente não existe ou não pertence à empresa ativa.</p>
         <Link className="btn btn-primary" to="/clientes">
           Voltar para clientes
         </Link>
-      </main>
+      </div>
     )
   }
 
   if (editing && clienteQuery.isError) {
     return (
-      <main className="container py-5">
+      <div className="container py-5">
+        <h1 className="h2">Não foi possível carregar o cliente</h1>
         <ErrorAlert onRetry={() => clienteQuery.refetch()}>
           Não foi possível carregar os dados do cliente.
         </ErrorAlert>
         <Link className="btn btn-outline-dark" to="/clientes">
           Voltar para clientes
         </Link>
-      </main>
+      </div>
     )
   }
 
@@ -106,7 +108,7 @@ function ClienteFormPage() {
   }
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <div className="row justify-content-center">
         <div className="col-12 col-lg-8">
           <Card className="shadow-sm">
@@ -139,7 +141,7 @@ function ClienteFormPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 
