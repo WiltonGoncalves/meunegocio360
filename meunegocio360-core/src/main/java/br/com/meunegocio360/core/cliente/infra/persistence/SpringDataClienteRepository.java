@@ -15,13 +15,13 @@ public interface SpringDataClienteRepository extends JpaRepository<Cliente, UUID
       value =
           "select c from Cliente c where c.empresaId = :empresaId "
               + "and (:ativo is null or c.ativo = :ativo) "
-              + "and (:busca is null or lower(c.nome) like lower(concat('%', :busca, '%')) "
-              + "or (:buscaDocumento is not null and c.documento like concat('%', :buscaDocumento, '%')))",
+              + "and (:busca = '' or lower(c.nome) like lower(concat('%', :busca, '%')) "
+              + "or (:buscaDocumento <> '' and c.documento like concat('%', :buscaDocumento, '%')))",
       countQuery =
           "select count(c) from Cliente c where c.empresaId = :empresaId "
               + "and (:ativo is null or c.ativo = :ativo) "
-              + "and (:busca is null or lower(c.nome) like lower(concat('%', :busca, '%')) "
-              + "or (:buscaDocumento is not null and c.documento like concat('%', :buscaDocumento, '%')))")
+              + "and (:busca = '' or lower(c.nome) like lower(concat('%', :busca, '%')) "
+              + "or (:buscaDocumento <> '' and c.documento like concat('%', :buscaDocumento, '%')))")
   Page<Cliente> listar(
       @Param("empresaId") UUID empresaId,
       @Param("ativo") Boolean ativo,
