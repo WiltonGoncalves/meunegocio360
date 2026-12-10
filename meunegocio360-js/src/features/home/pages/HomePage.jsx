@@ -14,7 +14,7 @@ function HomePage() {
   }, [])
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <h1 className="h2 mb-4">Início</h1>
       {location.state?.companyCreated && (
         <Alert variant="success" role="status" aria-live="polite">
@@ -42,7 +42,7 @@ function HomePage() {
           </p>
         </Card.Body>
       </Card>
-    </main>
+    </div>
   )
 }
 

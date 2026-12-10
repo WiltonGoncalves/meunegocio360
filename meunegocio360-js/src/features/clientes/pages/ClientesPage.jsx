@@ -178,7 +178,7 @@ function ClientesPage() {
         : 'Inativar'
 
   return (
-    <main className="container py-4 py-md-5">
+    <div className="container py-4 py-md-5">
       <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
         <h1 className="h2 mb-0">Clientes</h1>
         <Button
@@ -351,7 +351,7 @@ function ClientesPage() {
           )}
         </ConfirmModal>
       )}
-    </main>
+    </div>
   )
 }
 

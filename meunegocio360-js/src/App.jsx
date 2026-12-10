@@ -49,7 +49,7 @@ function AuthenticatedRoutes() {
 
   if (status === 'unavailable') {
     return (
-      <main className="container auth-shell d-flex align-items-center justify-content-center py-4">
+      <main className="container d-flex align-items-center justify-content-center py-4">
         <section
           className="card auth-card shadow-sm"
           aria-labelledby="restore-error-title"

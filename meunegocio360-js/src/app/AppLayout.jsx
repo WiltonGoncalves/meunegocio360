@@ -1,30 +1,17 @@
-import { useState } from 'react'
-import { Button, Container, Nav, Navbar } from 'react-bootstrap'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Button, Container, Dropdown, Nav, Navbar } from 'react-bootstrap'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../features/auth'
 import { useEmpresa } from '../features/empresa'
-import {
-  ACCESS_PROFILES,
-  ALL_ACCESS_PROFILES,
-} from '../shared/lib/accessProfiles.js'
+import { ACCESS_PROFILE_LABELS } from '../shared/lib/accessProfiles.js'
+import { getNavigationItems } from './navigation.js'
 import brandLogo from '../assets/logo_meunegocio360_v1_branca.png'
+import { AppFooter } from '../shared/ui/AppFooter.jsx'
 
-const navigationItems = [
-  { label: 'Início', to: '/', profiles: ALL_ACCESS_PROFILES },
-  { label: 'Empresa', to: '/empresa', profiles: ALL_ACCESS_PROFILES },
-  {
-    label: 'Clientes',
-    to: '/clientes',
-    profiles: [ACCESS_PROFILES.ADMIN, ACCESS_PROFILES.COMMERCIAL_OPERATOR],
-  },
-]
-
-function BrandMark({ compact = false }) {
+function BrandMark() {
   return (
-    <span
-      className={`app-brand-frame${compact ? ' app-brand-frame-mobile' : ''}`}
-    >
-      <img className="app-brand-logo" src={brandLogo} alt="MeuNegocio360" />
+    <span className="app-brand-frame">
+      <img className="app-brand-logo" src={brandLogo} alt="" />
     </span>
   )
 }
@@ -42,97 +29,241 @@ function SearchMark() {
 
 function AppLayout() {
   const { user, signOut } = useAuth()
-  const { empresa } = useEmpresa()
+  const { empresa, status: companyStatus } = useEmpresa()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [expanded, setExpanded] = useState(false)
   const [isSigningOut, setIsSigningOut] = useState(false)
+  const signingOutRef = useRef(false)
+  const navbarRef = useRef(null)
+  const toggleRef = useRef(null)
+  const mainRef = useRef(null)
+  const brandRef = useRef(null)
+  const previousPathname = useRef(null)
   const companyName = empresa?.nomeFantasia || empresa?.razaoSocial
-  const items = navigationItems.filter((item) =>
-    item.profiles.includes(user?.perfil),
-  )
+  const menuItems = getNavigationItems(user?.perfil, companyStatus)
+  const firstName = user?.nome?.trim().split(/\s+/)[0] || 'Conta'
+  const profileName =
+    ACCESS_PROFILE_LABELS[user?.perfil] || 'Perfil não identificado'
+  const fullName = user?.nome || 'Usuário'
+  const displayedCompanyName = companyName || 'Empresa não cadastrada'
+
+  useEffect(() => {
+    if (previousPathname.current === null) {
+      previousPathname.current = location.pathname
+      return
+    }
+
+    if (previousPathname.current !== location.pathname) {
+      previousPathname.current = location.pathname
+      setExpanded(false)
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      mainRef.current?.focus()
+    }
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!expanded) {
+      return undefined
+    }
+
+    const handlePointerDown = (event) => {
+      if (!navbarRef.current?.contains(event.target)) {
+        setExpanded(false)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setExpanded(false)
+        toggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [expanded])
+
+  useEffect(() => {
+    const closeOnDesktop = () => {
+      if (window.innerWidth >= 992) {
+        setExpanded(false)
+      }
+    }
+
+    window.addEventListener('resize', closeOnDesktop)
+    return () => window.removeEventListener('resize', closeOnDesktop)
+  }, [])
 
   const handleSignOut = async () => {
+    if (signingOutRef.current) {
+      return
+    }
+
+    signingOutRef.current = true
     setIsSigningOut(true)
     try {
       await signOut()
       navigate('/login', { replace: true })
     } catch {
       navigate('/login', { replace: true, state: { logoutError: true } })
-    } finally {
-      setIsSigningOut(false)
     }
   }
 
-  const menu = (
-    <>
-      <Nav className="app-navigation">
-        {items.map((item) => (
-          <Nav.Link
-            as={NavLink}
-            to={item.to}
-            key={item.to}
-            end={item.to === '/'}
-          >
-            {item.label}
-          </Nav.Link>
-        ))}
-      </Nav>
-      <div className="app-account d-flex flex-column flex-lg-row align-items-lg-center gap-2 gap-lg-3">
-        {companyName && <span className="fw-semibold">{companyName}</span>}
-        <span>{user.nome}</span>
-        <Button
-          type="button"
-          variant="outline-dark"
-          onClick={handleSignOut}
-          disabled={isSigningOut}
-        >
-          {isSigningOut ? 'Saindo...' : 'Sair'}
-        </Button>
-      </div>
-    </>
-  )
+  const closeMenu = () => setExpanded(false)
 
   return (
-    <div className="min-vh-100 bg-body">
-      <Navbar
-        expand="lg"
-        variant="light"
-        className="app-navbar"
-        aria-label="Navegação principal"
+    <div className="app-page-shell min-vh-100 d-flex flex-column bg-body">
+      <a
+        className="visually-hidden-focusable app-skip-link"
+        href="#conteudo-principal"
+        onClick={(event) => {
+          event.preventDefault()
+          mainRef.current?.focus()
+        }}
       >
-        <Container>
-          <div className="app-mobile-navbar d-flex d-lg-none align-items-center w-100">
-            <div className="app-mobile-navbar-side">
-              <Navbar.Toggle
-                aria-controls="app-navigation"
-                aria-label="Abrir ou fechar menu"
-              />
-            </div>
+        Ir para o conteúdo principal
+      </a>
+
+      <header ref={navbarRef}>
+        <Navbar
+          as="nav"
+          expand="lg"
+          variant="light"
+          expanded={expanded}
+          onToggle={setExpanded}
+          className="app-navbar"
+          aria-label="Navegação principal"
+        >
+          <Container className="app-navbar-container">
+            <Navbar.Toggle
+              ref={toggleRef}
+              aria-controls="app-navigation"
+              aria-label={
+                expanded
+                  ? 'Fechar menu de navegação'
+                  : 'Abrir menu de navegação'
+              }
+              className="app-navbar-toggle d-lg-none"
+            />
             <Navbar.Brand
               as={Link}
               to="/"
-              className="app-mobile-brand"
+              ref={brandRef}
+              className="app-navbar-brand"
               aria-label="MeuNegocio360 — início"
             >
-              <BrandMark compact />
+              <BrandMark />
             </Navbar.Brand>
-            <div className="app-mobile-navbar-side d-flex justify-content-end">
+            <div className="app-mobile-search d-lg-none">
               <SearchMark />
             </div>
-          </div>
 
-          <Navbar.Brand
-            as={Link}
-            to="/"
-            className="d-none d-lg-flex me-4"
-            aria-label="MeuNegocio360 — início"
-          >
-            <BrandMark />
-          </Navbar.Brand>
-          <Navbar.Collapse id="app-navigation">{menu}</Navbar.Collapse>
-        </Container>
-      </Navbar>
+            <Navbar.Collapse id="app-navigation">
+              <div className="app-navigation-content d-lg-flex align-items-lg-center w-100">
+                <Nav className="app-navigation">
+                  {menuItems.map((item) => (
+                    <Nav.Link
+                      as={NavLink}
+                      to={item.to}
+                      key={item.to}
+                      end={item.to === '/'}
+                      onClick={closeMenu}
+                    >
+                      {item.label}
+                    </Nav.Link>
+                  ))}
+                </Nav>
 
-      <Outlet />
+                <span
+                  className="app-company-name d-none d-lg-block"
+                  title={displayedCompanyName}
+                >
+                  {displayedCompanyName}
+                </span>
+                <Dropdown className="app-account-dropdown d-none d-lg-flex ms-lg-auto">
+                  <Dropdown.Toggle
+                    variant="outline-dark"
+                    id="account-menu"
+                    aria-label={`Menu da conta de ${fullName}`}
+                  >
+                    {firstName}
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu align="end">
+                    <dl className="app-account-details">
+                      <div className="app-account-entry">
+                        <dt>Nome</dt>
+                        <dd>{fullName}</dd>
+                      </div>
+                      <div className="app-account-entry">
+                        <dt>Perfil</dt>
+                        <dd>{profileName}</dd>
+                      </div>
+                      <div className="app-account-entry">
+                        <dt>Empresa</dt>
+                        <dd>{displayedCompanyName}</dd>
+                      </div>
+                    </dl>
+                    <Dropdown.Divider />
+                    <Dropdown.Item
+                      as="button"
+                      type="button"
+                      disabled={isSigningOut}
+                      onClick={handleSignOut}
+                    >
+                      {isSigningOut ? 'Saindo...' : 'Sair'}
+                    </Dropdown.Item>
+                  </Dropdown.Menu>
+                </Dropdown>
+
+                <section
+                  className="app-mobile-account d-lg-none"
+                  aria-label="Conta"
+                >
+                  <dl className="app-account-details">
+                    <div className="app-account-entry">
+                      <dt>Nome</dt>
+                      <dd>{fullName}</dd>
+                    </div>
+                    <div className="app-account-entry">
+                      <dt>Perfil</dt>
+                      <dd>{profileName}</dd>
+                    </div>
+                    <div className="app-account-entry">
+                      <dt>Empresa</dt>
+                      <dd>{displayedCompanyName}</dd>
+                    </div>
+                  </dl>
+                  <Button
+                    type="button"
+                    variant="outline-dark"
+                    className="w-100"
+                    disabled={isSigningOut}
+                    onClick={handleSignOut}
+                  >
+                    {isSigningOut ? 'Saindo...' : 'Sair'}
+                  </Button>
+                </section>
+              </div>
+            </Navbar.Collapse>
+          </Container>
+        </Navbar>
+      </header>
+
+      <main
+        id="conteudo-principal"
+        ref={mainRef}
+        className="app-main flex-grow-1"
+        tabIndex="-1"
+      >
+        <Outlet />
+      </main>
+
+      {companyStatus !== 'carregando' && <AppFooter brandRef={brandRef} />}
     </div>
   )
 }
