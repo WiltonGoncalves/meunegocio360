@@ -3,6 +3,7 @@ import { Alert, Card } from 'react-bootstrap'
 import { useLocation } from 'react-router'
 import { useAuth } from '../../auth'
 import { useEmpresa } from '../../empresa'
+import { ACCESS_PROFILE_LABELS } from '../../../shared/lib/accessProfiles.js'
 
 function HomePage() {
   const { user } = useAuth()
@@ -35,7 +36,7 @@ function HomePage() {
             {empresa.nomeFantasia || empresa.razaoSocial}
           </p>
           <p className="mb-1">
-            <strong>Perfil:</strong> {user.perfil}
+            <strong>Perfil:</strong> {ACCESS_PROFILE_LABELS[user.perfil]}
           </p>
           <p className="mb-0">
             <strong>E-mail:</strong> {user.email}
