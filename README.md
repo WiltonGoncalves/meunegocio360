@@ -380,7 +380,7 @@ Em *Environment variables*, defina `VITE_API_BASE_URL=/api/v1`.
 | --- | --- |
 | [`docs/requisitos/GERAIS.md`](./docs/requisitos/GERAIS.md) | Requisitos não funcionais válidos para todo o projeto, índice dos requisitos funcionais e template de requisito. |
 | [`docs/requisitos/backend/RNF-BE.md`](./docs/requisitos/backend/RNF-BE.md) | Requisitos não funcionais do backend (arquitetura, API REST, persistência, configuração e segurança). |
-| [`docs/requisitos/backend/`](./docs/requisitos/backend) | Um arquivo por requisito funcional do backend: `RF-BE-001.md` (login), `RF-BE-002.md` (empresa e perfis), `RF-BE-003.md` (clientes), `RF-BE-004.md` (fornecedores) e `RF-BE-005.md` (catálogo). |
+| [`docs/requisitos/backend/`](./docs/requisitos/backend) | Um arquivo por requisito funcional do backend: `RF-BE-001.md` (login), `RF-BE-002.md` (empresa e perfis), `RF-BE-003.md` (clientes), `RF-BE-004.md` (fornecedores), `RF-BE-005.md` (catálogo), `RF-BE-007.md` (vendas), `RF-BE-008.md` (contas a receber), `RF-BE-009.md` (contas a pagar), `RF-BE-010.md` (fluxo de caixa) e `RF-BE-011.md` (dashboard). |
 | [`docs/requisitos/frontend/RNF-FE.md`](./docs/requisitos/frontend/RNF-FE.md) | Requisitos não funcionais do frontend (arquitetura, estilos e identidade visual, camada HTTP, formulários e segurança). |
-| [`docs/requisitos/frontend/`](./docs/requisitos/frontend) | Um arquivo por requisito funcional do frontend: `RF-FE-001.md` a `RF-FE-006.md` (os cinco primeiros correspondem aos do backend; `RF-FE-006` é somente frontend). |
+| [`docs/requisitos/frontend/`](./docs/requisitos/frontend) | Um arquivo por requisito funcional do frontend: `RF-FE-001.md` a `RF-FE-011.md` (correspondem aos do backend, exceto `RF-FE-006`, que é somente frontend). |
 | [`AGENTS.md`](./AGENTS.md) | Instruções para assistentes de IA que trabalham no repositório. |
