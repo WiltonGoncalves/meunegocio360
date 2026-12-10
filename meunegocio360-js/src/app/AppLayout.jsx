@@ -143,7 +143,8 @@ function AppLayout() {
             <Navbar.Toggle
               ref={toggleRef}
               aria-controls="app-navigation"
-              aria-label={
+              aria-expanded={expanded}
+              label={
                 expanded
                   ? 'Fechar menu de navegação'
                   : 'Abrir menu de navegação'
