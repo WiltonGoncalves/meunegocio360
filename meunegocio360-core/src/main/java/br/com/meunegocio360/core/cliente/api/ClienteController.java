@@ -2,6 +2,7 @@ package br.com.meunegocio360.core.cliente.api;
 
 import br.com.meunegocio360.core.cliente.application.ClienteService;
 import br.com.meunegocio360.core.cliente.domain.SituacaoCliente;
+import br.com.meunegocio360.core.shared.api.PaginaResponse;
 import br.com.meunegocio360.core.shared.error.ProblemResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
