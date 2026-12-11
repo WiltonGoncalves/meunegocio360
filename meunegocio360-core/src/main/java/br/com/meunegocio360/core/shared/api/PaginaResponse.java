@@ -1,4 +1,4 @@
-package br.com.meunegocio360.core.cliente.api;
+package br.com.meunegocio360.core.shared.api;
 
 import java.util.List;
 
