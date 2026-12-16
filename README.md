@@ -280,6 +280,35 @@ Corpo de exemplo para produto:
 
 Os endpoints de categoria incluem `GET /categorias`, `POST /categorias`, `PUT /categorias/{{categoriaId}}`, `PATCH /categorias/{{categoriaId}}/situacao` e `DELETE /categorias/{{categoriaId}}`. Os erros usam `application/problem+json`. Nenhuma operação desta fase lê ou grava `estoque_minimo`.
 
+### Registro de vendas no Postman (RF-BE-007)
+
+Pré-requisitos: migrations V1–V8 aplicadas, empresa ativa, cliente ativo e item de catálogo ativo. Autentique-se como `ADMIN` ou `OPERADOR_COMERCIAL`; `OPERADOR_FINANCEIRO` recebe `403 ACCESS_DENIED`. A empresa é resolvida no servidor. Quantidades e valores são strings decimais; não envie totais.
+
+Corpo de exemplo para criar um rascunho:
+
+```json
+{
+  "clienteId": "{{clienteId}}",
+  "dataVenda": "2026-12-10",
+  "observacao": "Venda de balcão",
+  "itens": [
+    {
+      "itemCatalogoId": "{{itemCatalogoId}}",
+      "quantidade": "2.500",
+      "precoUnitario": "89.90"
+    }
+  ]
+}
+```
+
+1. Envie `POST {{baseUrl}}/api/v1/vendas`; espere `201`, `status: "RASCUNHO"`, `numero: null`, `total: "224.75"` e `Location`. O preço unitário pode ser omitido para usar o preço atual do catálogo. O servidor guarda o snapshot dos dados do item e arredonda cada linha para duas casas decimais.
+2. Consulte `GET /api/v1/vendas/{{vendaId}}` e liste com `GET /api/v1/vendas?status=TODAS&page=0&size=20&sort=dataVenda,desc`. A listagem também aceita `q` (número ou nome do cliente), `clienteId`, `de` e `ate`. Edite um rascunho com `PUT` e sua `versao`; reenvie a versão antiga para obter `409 VERSION_CONFLICT`. `DELETE` só remove rascunhos (`204`).
+3. Confirme com `POST /api/v1/vendas/{{vendaId}}/confirmacao`, por exemplo `{"versao":0,"parcelas":3,"primeiroVencimento":"2027-01-10"}`. Espere `200`, `status: "CONFIRMADA"`, número sequencial da empresa, responsável e histórico de auditoria. Antes da implementação de RF-BE-008, `contasReceber` fica vazio; quando ela estiver registrada, a confirmação gera e resume as parcelas na mesma transação.
+4. Cancele uma venda confirmada com `POST /api/v1/vendas/{{vendaId}}/cancelamento` e `{"versao":1,"motivo":"Cliente desistiu da compra"}`. Espere `200`, `status: "CANCELADA"` e os eventos de confirmação/cancelamento no histórico. Vendas canceladas e seus itens continuam consultáveis.
+5. Cliente ou item de outra empresa, inativo ou inexistente retorna `422 CUSTOMER_INVALID` ou `422 ITEM_INVALID`; venda sem itens e total zero também não pode ser confirmada. Vendas confirmadas/canceladas não podem ser editadas ou excluídas (`422 SALE_INVALID_STATUS`). Uma venda vinculada impede excluir seu cliente ou item; inative-os em vez disso.
+
+Use `/swagger-ui.html` para conferir os contratos completos, campos, filtros e erros `application/problem+json`. Não inclua dados pessoais reais em coleções compartilhadas do Postman.
+
 ### Conceitos de DevOps (introdutórios)
 
 O foco do projeto é o desenvolvimento de software. Os conceitos de DevOps usados aqui são apenas introdutórios e já vêm prontos:
